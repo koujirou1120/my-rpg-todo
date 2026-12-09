@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>QuestStudy - RPG学習＆SNSプロトタイプ</title>
+  <style>
+    :root {
+      --bg-color: #f0f2f5;
+      --app-bg: #ffffff;
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --text-main: #1f2937;
+      --text-sub: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* スマホアプリ風の枠組み */
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--app-bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.08);
+      position: relative;
+      padding-bottom: 70px;
+    }
+
+    /* ヘッダー */
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .coin-badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* コンテンツ領域 */
+    main {
+      padding: 16px;
+      flex: 1;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* RPGステータスカード */
+    .rpg-card {
+      background: linear-gradient(145deg, #1e1b4b, #312e81);
+      color: white;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 16px rgba(49, 46, 129, 0.2);
+    }
+
+    .avatar-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .avatar-box {
+      width: 68px;
+      height: 68px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      flex-shrink: 0;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .avatar-box.level-up {
+      transform: scale(1.2) rotate(10deg);
+    }
+
+    .status-info h2 {
+      font-size: 1.1rem;
+      margin-bottom: 2px;
+    }
+
+    .status-title {
+      font-size: 0.8rem;
+      color: #c7d2fe;
+      margin-bottom: 6px;
+    }
+
+    .level-tag {
+      display: inline-block;
+      background: var(--accent);
+      color: #1f2937;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .exp-bar-bg {
+      background: rgba(255, 255, 255, 0.2);
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .exp-bar-fill {
+      background: linear-gradient(90deg, #34d399, #10b981);
+      height: 100%;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .exp-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: #e0e7ff;
+      margin-top: 4px;
+    }
+
+    /* セクション見出し */
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 入力フォーム共通 */
+    .input-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button.btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    /* ToDoリスト */
+    .todo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      transition: all 0.2s;
+    }
+
+    .todo-item.completed {
+      opacity: 0.6;
+      background: #f3f4f6;
+    }
+
+    .todo-item.completed .todo-text {
+      text-decoration: line-through;
+    }
+
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .todo-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--success);
+      cursor: pointer;
+    }
+
+    .todo-reward {
+      font-size: 0.75rem;
+      color: var(--primary);
+      font-weight: 700;
+      background: #eef2ff;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-right: 8px;
+    }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 4px;
+    }
+
+    /* 週間予定タブ */
+    .day-selector {
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .day-btn {
+      flex: 1;
+      padding: 8px 0;
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: var(--text-sub);
+    }
+
+    .day-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .schedule-card {
+      background: #f9fafb;
+      border-left: 4px solid var(--primary);
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-send-todo {
+      background: #eef2ff;
+      color: var(--primary);
+      border: 1px solid #c7d2fe;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* インスタ風タイムラインタブ */
+    .post-composer {
+      background: #f9fafb;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .post-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      background: white;
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+    }
+
+    .post-user {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .post-user-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #e0e7ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .post-image-placeholder {
+      background: linear-gradient(135deg, #e0e7ff, #fae8ff);
+      height: 150px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #4338ca;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .post-body {
+      padding: 12px;
+    }
+
+    .post-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .like-btn {
+      background: none;
+      border: none;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .like-btn.liked {
+      color: #ef4444;
+    }
+
+    .post-caption {
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    /* ボトムナビゲーション */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: white;
+      border-top: 1px solid var(--border);
+      display: flex;
+      height: 62px;
+      z-index: 20;
+    }
+
+    .nav-item {
+      flex: 1;
+      border: none;
+      background: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-sub);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-icon {
+      font-size: 1.25rem;
+    }
+
+    /* 通知トースト */
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2937;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- ヘッダー -->
+  <header>
+    <h1>⚔️ QuestStudy</h1>
+    <div class="coin-badge">🪙 <span id="coin-count">0</span> G</div>
+  </header>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast"></div>
+
+  <main>
+    <!-- ① ホーム（RPG育成＆ToDo）タブ -->
+    <section id="tab-home" class="tab-content active">
+      <div class="rpg-card">
+        <div class="avatar-row">
+          <div id="avatar-icon" class="avatar-box">🐣</div>
+          <div class="status-info">
+            <span class="level-tag">Lv.<span id="level-num">1</span></span>
+            <h2 id="char-name">見習い冒険者</h2>
+            <div class="status-title" id="char-rank">ランク：駆け出しの学習者</div>
+          </div>
+        </div>
+        <div class="exp-bar-bg">
+          <div id="exp-bar" class="exp-bar-fill"></div>
+        </div>
+        <div class="exp-text">
+          <span>EXP: <span id="current-exp">0</span> / <span id="next-exp">100</span></span>
+          <span>次のレベルまであと <span id="remain-exp">100</span></span>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <span>📜 今日のクエスト（ToDo・習慣）</span>
+      </div>
+
+      <div class="input-group">
+        <input type="text" id="todo-input" placeholder="例：英単語を20個覚える" />
+        <select id="todo-diff" style="width: 110px;">
+          <option value="20">★1 (+20XP)</option>
+          <option value="40" selected>★2 (+40XP)</option>
+          <option value="70">★3 (+70XP)</option>
+        </select>
+        <button class="btn-primary" onclick="addTodo()">追加</button>
+      </div>
+
+      <ul id="todo-list" class="todo-list"></ul>
+    </section>
+
+    <!-- ② 週間予定タブ -->
+    <section id="tab-schedule" class="tab-content">
+      <div class="section-title">
+        <span>📅 週の予定・時間割プランナー</span>
+      </div>
+
+      <div class="day-selector" id="day-selector">
+        <button class="day-btn active" data-day="月">月</button>
+        <button class="day-btn" data-day="火">火</button>
+        <button class="day-btn" data-day="水">水</button>
+        <button class="day-btn" data-day="木">木</button>
+        <button class="day-btn" data-day="金">金</button>
+        <button class="day-btn" data-day="土">土</button>
+        <button class="day-btn" data-day="日">日</button>
+      </div>
+
+      <div class="input-group">
+        <input type="text" id="schedule-time" placeholder="時間 (例 19:00)" style="width: 120px;" />
+        <input type="text" id="schedule-input" placeholder="予定・勉強内容" />
+        <button class="btn-primary" onclick="addSchedule()">登録</button>
+      </div>
+
+      <div id="schedule-list"></div>
+    </section>
+
+    <!-- ③ 友達とSNSタイムラインタブ -->
+    <section id="tab-sns" class="tab-content">
+      <div class="section-title">
+        <span>📸 みんなの学習ログ（シェアで+30G）</span>
+      </div>
+
+      <div class="post-composer">
+        <input type="text" id="post-tag" placeholder="今日の達成テーマ（例：プログラミング課題完了！）" style="margin-bottom: 8px;" />
+        <textarea id="post-caption" rows="2" placeholder="ひとこと感想やメモを書こう..." style="margin-bottom: 8px;"></textarea>
+        <button class="btn-primary" style="width: 100%;" onclick="createPost()">投稿してシェアする (+30G)</button>
+      </div>
+
+      <div id="feed-list"></div>
+    </section>
+  </main>
+
+  <!-- ボトムナビゲーション -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('home', this)">
+      <span class="nav-icon">⚔️</span>
+      <span>育成・ToDo</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('schedule', this)">
+      <span class="nav-icon">📅</span>
+      <span>週の予定</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('sns', this)">
+      <span class="nav-icon">📸</span>
+      <span>タイムライン</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+  // 初期データ（localStorageから読み込み）
+  const defaultState = {
+    level: 1,
+    exp: 0,
+    coins: 50,
+    todos: [
+      { id: 1, text: "授業の復習ノートをまとめる", xp: 40, completed: false },
+      { id: 2, text: "プログラミング練習を30分やる", xp: 70, completed: false }
+    ],
+    schedules: {
+      "月": [{ id: 101, time: "10:00", text: "プログラミング基礎 講義" }, { id: 102, time: "20:00", text: "課題クエスト消化" }],
+      "火": [{ id: 103, time: "13:00", text: "英語コミュニケーション" }],
+      "水": [], "木": [], "金": [], "土": [], "日": []
+    },
+    posts: [
+      {
+        id: 201,
+        user: "ケンタ (Lv.4)",
+        icon: "🦊",
+        tag: "アルゴリズム課題クリア！",
+        caption: "今日予定してたソートの実装なんとか終わった！みんなも頑張ろう🔥",
+        likes: 3,
+        liked: false,
+        time: "15分前"
+      },
+      {
+        id: 202,
+        user: "アオイ (Lv.6)",
+        icon: "🐉",
+        tag: "連続ログイン7日達成✨",
+        caption: "キャラが進化した！週末の予定もバッチリ組めた。",
+        likes: 5,
+        liked: true,
+        time: "1時間前"
+      }
+    ]
+  };
+
+  let state = JSON.parse(localStorage.getItem("questStudyState")) || defaultState;
+  let selectedDay = "月";
+
+  function saveState() {
+    localStorage.setItem("questStudyState", JSON.stringify(state));
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2200);
+  }
+
+  // タブ切り替え
+  function switchTab(tabName, el) {
+    document.querySelectorAll(".tab-content").forEach(tab => tab.classList.remove("active"));
+    document.querySelectorAll(".nav-item").forEach(nav => nav.classList.remove("active"));
+    document.getElementById(`tab-${tabName}`).classList.add("active");
+    el.classList.add("active");
+  }
+
+  // RPGステータス更新
+  function renderStatus() {
+    const nextExp = state.level * 100;
+    const percent = Math.min(100, Math.floor((state.exp / nextExp) * 100));
+
+    document.getElementById("level-num").textContent = state.level;
+    document.getElementById("current-exp").textContent = state.exp;
+    document.getElementById("next-exp").textContent = nextExp;
+    document.getElementById("remain-exp").textContent = nextExp - state.exp;
+    document.getElementById("exp-bar").style.width = `${percent}%`;
+    document.getElementById("coin-count").textContent = state.coins;
+
+    // レベルに応じたキャラ進化
+    const avatar = document.getElementById("avatar-icon");
+    const rank = document.getElementById("char-rank");
+    if (state.level >= 5) {
+      avatar.textContent = "🐉";
+      rank.textContent = "ランク：伝説の賢者";
+    } else if (state.level >= 3) {
+      avatar.textContent = "🐺";
+      rank.textContent = "ランク：熟練の探究者";
+    } else {
+      avatar.textContent = "🐣";
+      rank.textContent = "ランク：駆け出しの学習者";
+    }
+  }
+
+  function gainRewards(xp, coins) {
+    state.exp += xp;
+    state.coins += coins;
+    let nextExp = state.level * 100;
+    let leveledUp = false;
+
+    while (state.exp >= nextExp) {
+      state.exp -= nextExp;
+      state.level += 1;
+      nextExp = state.level * 100;
+      leveledUp = true;
+    }
+
+    if (leveledUp) {
+      const avatar = document.getElementById("avatar-icon");
+      avatar.classList.add("level-up");
+      setTimeout(() => avatar.classList.remove("level-up"), 500);
+      showToast(`🎉 LEVEL UP! Lv.${state.level} になった！`);
+    } else {
+      showToast(`✨ +${xp} EXP / +${coins} G 獲得！`);
+    }
+
+    saveState();
+    renderStatus();
+  }
+
+  // ToDoリスト機能
+  function renderTodos() {
+    const list = document.getElementById("todo-list");
+    list.innerHTML = "";
+    state.todos.forEach(todo => {
+      const li = document.createElement("li");
+      li.className = `todo-item ${todo.completed ? "completed" : ""}`;
+      li.innerHTML = `
+        <div class="todo-left" onclick="toggleTodo(${todo.id})">
+          <input type="checkbox" class="todo-checkbox" ${todo.completed ? "checked" : ""} />
+          <span class="todo-text">${escapeHtml(todo.text)}</span>
+        </div>
+        <span class="todo-reward">+${todo.xp}XP</span>
+        <button class="btn-delete" onclick="deleteTodo(${todo.id})">✕</button>
+      `;
+      list.appendChild(li);
+    });
+  }
+
+  function addTodo() {
+    const input = document.getElementById("todo-input");
+    const diff = parseInt(document.getElementById("todo-diff").value, 10);
+    const text = input.value.trim();
+    if (!text) return;
+
+    state.todos.unshift({
+      id: Date.now(),
+      text,
+      xp: diff,
+      completed: false
+    });
+    input.value = "";
+    saveState();
+    renderTodos();
+  }
+
+  function toggleTodo(id) {
+    const todo = state.todos.find(t => t.id === id);
+    if (!todo) return;
+    todo.completed = !todo.completed;
+    if (todo.completed) {
+      gainRewards(todo.xp, Math.floor(todo.xp / 2));
+    }
+    saveState();
+    renderTodos();
+  }
+
+  function deleteTodo(id) {
+    state.todos = state.todos.filter(t => t.id !== id);
+    saveState();
+    renderTodos();
+  }
+
+  // 週間予定機能
+  document.getElementById("day-selector").addEventListener("click", (e) => {
+    if (!e.target.classList.contains("day-btn")) return;
+    document.querySelectorAll(".day-btn").forEach(b => b.classList.remove("active"));
+    e.target.classList.add("active");
+    selectedDay = e.target.dataset.day;
+    renderSchedules();
+  });
+
+  function renderSchedules() {
+    const container = document.getElementById("schedule-list");
+    const items = state.schedules[selectedDay] || [];
+    container.innerHTML = items.length === 0
+      ? `<p style="color:#6b7280; font-size:0.85rem; text-align:center; padding:20px;">${selectedDay}曜日の予定はまだありません</p>`
+      : "";
+
+    items.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "schedule-card";
+      div.innerHTML = `
+        <div>
+          <div style="font-size:0.75rem; color:#6366f1; font-weight:700;">${escapeHtml(item.time || "時間未設定")}</div>
+          <div style="font-size:0.9rem; font-weight:600;">${escapeHtml(item.text)}</div>
+        </div>
+        <button class="btn-send-todo" onclick="sendToTodo('${escapeHtml(item.text)}')">＋今日のToDoへ</button>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function addSchedule() {
+    const time = document.getElementById("schedule-time").value.trim();
+    const text = document.getElementById("schedule-input").value.trim();
+    if (!text) return;
+
+    if (!state.schedules[selectedDay]) state.schedules[selectedDay] = [];
+    state.schedules[selectedDay].push({ id: Date.now(), time, text });
+
+    document.getElementById("schedule-time").value = "";
+    document.getElementById("schedule-input").value = "";
+    saveState();
+    renderSchedules();
+    showToast(`${selectedDay}曜日の予定を追加しました`);
+  }
+
+  function sendToTodo(text) {
+    state.todos.unshift({
+      id: Date.now(),
+      text: `【予定】${text}`,
+      xp: 40,
+      completed: false
+    });
+    saveState();
+    renderTodos();
+    showToast("「今日のクエスト」に送りました！");
+  }
+
+  // インスタ風SNS機能
+  function renderPosts() {
+    const feed = document.getElementById("feed-list");
+    feed.innerHTML = "";
+    state.posts.forEach(post => {
+      const card = document.createElement("div");
+      card.className = "post-card";
+      card.innerHTML = `
+        <div class="post-header">
+          <div class="post-user">
+            <div class="post-user-icon">${post.icon}</div>
+            <span>${escapeHtml(post.user)}</span>
+          </div>
+          <span style="font-size:0.75rem; color:#9ca3af;">${post.time}</span>
+        </div>
+        <div class="post-image-placeholder">
+          <div style="font-size:1.5rem; margin-bottom:4px;">🏆</div>
+          <div>${escapeHtml(post.tag)}</div>
+        </div>
+        <div class="post-body">
+          <div class="post-actions">
+            <button class="like-btn ${post.liked ? "liked" : ""}" onclick="toggleLike(${post.id})">
+              ${post.liked ? "❤️" : "🤍"} <span>${post.likes}</span>
+            </button>
+          </div>
+          <div class="post-caption"><strong>${escapeHtml(post.user.split(" ")[0])}</strong> ${escapeHtml(post.caption)}</div>
+        </div>
+      `;
+      feed.appendChild(card);
+    });
+  }
+
+  function createPost() {
+    const tag = document.getElementById("post-tag").value.trim() || "今日の学習記録！";
+    const caption = document.getElementById("post-caption").value.trim();
+    if (!caption) return;
+
+    const currentIcon = document.getElementById("avatar-icon").textContent;
+    state.posts.unshift({
+      id: Date.now(),
+      user: `あなた (Lv.${state.level})`,
+      icon: currentIcon,
+      tag,
+      caption,
+      likes: 0,
+      liked: false,
+      time: "たった今"
+    });
+
+    document.getElementById("post-tag").value = "";
+    document.getElementById("post-caption").value = "";
+    gainRewards(15, 30);
+    saveState();
+    renderPosts();
+  }
+
+  function toggleLike(id) {
+    const post = state.posts.find(p => p.id === id);
+    if (!post) return;
+    post.liked = !post.liked;
+    post.likes += post.liked ? 1 : -1;
+    saveState();
+    renderPosts();
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // 初期描画
+  renderStatus();
+  renderTodos();
+  renderSchedules();
+  renderPosts();
+</script>
+
+</body>
+</html>
