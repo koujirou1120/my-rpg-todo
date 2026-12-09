@@ -1,0 +1,25 @@
+{
+  "name": "QuestStudy - RPG学習＆SNS",
+  "short_name": "QuestStudy",
+  "description": "RPG育成・ToDo・週間予定・学習ログSNSアプリ",
+  "start_url": "/リポジトリ名/",
+  "scope": "/リポジトリ名/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#6366f1",
+  "theme_color": "#6366f1",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
